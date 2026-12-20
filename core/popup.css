@@ -251,3 +251,50 @@ button.danger {
 .switch input:checked + .slider::before {
   transform: translateX(14px);
 }
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 2px;
+  padding: 6px 6px 6px 10px;
+  color: #fff;
+  background: #3c4043;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.toast[hidden] {
+  display: none;
+}
+
+.toast-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.toast-action {
+  padding: 3px 8px;
+  color: inherit;
+  font-weight: 600;
+  border-color: currentColor;
+}
+
+button.toast-action:hover:not(:disabled) {
+  border-color: currentColor;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  .toast {
+    color: #1f2330;
+    background: #e8eaf0;
+  }
+
+  button.toast-action:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.06);
+  }
+}

@@ -25,6 +25,23 @@ async function save(patch) {
   render();
 }
 
+let toastTimer = null;
+let undoAction = null;
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  undoAction = null;
+  $("toast").hidden = true;
+}
+
+function showUndo(text, action) {
+  clearTimeout(toastTimer);
+  undoAction = action;
+  $("toastText").textContent = text;
+  $("toast").hidden = false;
+  toastTimer = setTimeout(hideToast, 8000);
+}
+
 function statusText(r) {
   if (r.preset) return `${LABELS[r.by] ?? r.by}「${r.preset.name}」にマッチ`;
   return flavor.statusText?.(r) ?? "どの設定にも当たっていません";
@@ -76,11 +93,17 @@ function render() {
       const overwrite = document.createElement("button");
       overwrite.textContent = "上書き";
       overwrite.title = "今のウィンドウの位置とサイズで上書きする";
-      overwrite.addEventListener("click", () =>
-        save({
+      overwrite.addEventListener("click", async () => {
+        const before = boundsOf(p);
+        await save({
           presets: settings.presets.map((x) => (x.id === p.id ? { ...x, ...boundsOf(win) } : x)),
-        }),
-      );
+        });
+        showUndo(`「${p.name}」を上書きしました`, () =>
+          save({
+            presets: settings.presets.map((x) => (x.id === p.id ? { ...x, ...before } : x)),
+          }),
+        );
+      });
 
       li.append(info, apply, overwrite);
       return li;
@@ -100,6 +123,11 @@ async function init() {
   $("name").placeholder = flavor.namePlaceholder ?? "名前(例: 会議)";
 
   $("enabled").addEventListener("change", (e) => save({ enabled: e.target.checked }));
+  $("undo").addEventListener("click", async () => {
+    const action = undoAction;
+    hideToast();
+    await action?.();
+  });
 
   $("add").addEventListener("click", async () => {
     win = await chrome.windows.getCurrent();
