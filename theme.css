@@ -1,0 +1,9 @@
+:root {
+  --accent: #1a73e8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #4c8df6;
+  }
+}
